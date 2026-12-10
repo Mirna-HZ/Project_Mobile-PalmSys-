@@ -65,6 +65,16 @@
         <activity
             android:name=".RegisterSuccessActivity"
             android:exported="false" />
+
+        <!-- Pertemuan 13: form CRUD Supabase -->
+        <activity
+            android:name=".transaksi.FormTransaksiActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".Kantong.FormKantongActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

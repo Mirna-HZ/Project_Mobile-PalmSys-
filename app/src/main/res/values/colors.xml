@@ -12,4 +12,5 @@
     <color name="splash_atas">#56425B</color>
     <color name="teks_utama">#20293A</color>
     <color name="teks_sekunder">#949697</color>
+    <color name="merah_hapus">#C8433F</color>
 </resources>
