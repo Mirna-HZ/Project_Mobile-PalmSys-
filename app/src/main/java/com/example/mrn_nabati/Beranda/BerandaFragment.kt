@@ -3,32 +3,27 @@ package com.example.mrn_nabati.Beranda
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mrn_nabati.ProfilActivity
 import com.example.mrn_nabati.R
 import com.example.mrn_nabati.WebViewActivity
+import com.example.mrn_nabati.data.api.SupabaseApiClient
 import com.example.mrn_nabati.databinding.FragmentBerandaBinding
+import com.example.mrn_nabati.transaksi.FormTransaksiActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import kotlinx.coroutines.launch
 
 class BerandaFragment : Fragment() {
     private var _binding: FragmentBerandaBinding? = null
     private val binding get() = _binding!!
-
-    // DATA CONTOH aktivitas terbaru
-    private val transaksiList = listOf(
-        TransaksiModel("Penjualan TBS", "14 Okt, 1,2 ton", "+Rp3.780.000", true),
-        TransaksiModel("Upah pemanen", "14 Okt, 3 orang", "-Rp900.000", false),
-        TransaksiModel("Pupuk NPK", "10 Okt, 2 karung", "-Rp760.000", false),
-        TransaksiModel("Penjualan TBS", "30 Sep, 1,5 ton", "+Rp4.650.000", true),
-        TransaksiModel("Sewa angkutan", "30 Sep, 1 truk", "-Rp350.000", false),
-        TransaksiModel("Racun gulma", "25 Sep, 3 liter", "-Rp285.000", false)
-    )
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -61,18 +56,37 @@ class BerandaFragment : Fragment() {
             startActivity(Intent(requireContext(), ProfilActivity::class.java))
         }
 
-        // --- RecyclerView aktivitas terbaru ---
-        val adapter = TransaksiAdapter(transaksiList) { selectedItem ->
-            Toast.makeText(
-                requireContext(),
-                "${selectedItem.judul}: ${selectedItem.nominal}",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        binding.rvAktivitas.layoutManager = LinearLayoutManager(requireContext())
+    }
 
-        binding.rvAktivitas.apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            this.adapter = adapter
+    // Data dimuat ulang setiap halaman tampil, supaya hasil tambah/ubah/hapus langsung terlihat
+    override fun onResume() {
+        super.onResume()
+        loadTransaksi()
+    }
+
+    // READ: ambil data tabel transaksi dari Supabase
+    private fun loadTransaksi() {
+        if (!SupabaseApiClient.sudahDiatur) return
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val transaksiList = SupabaseApiClient.transaksiApiService.getTransaksi()
+
+                val adapter = TransaksiAdapter(transaksiList) { selectedItem ->
+                    // Ketuk transaksi -> buka form ubah / hapus
+                    val intent = Intent(requireContext(), FormTransaksiActivity::class.java)
+                    intent.putExtra("id", selectedItem.id ?: 0L)
+                    intent.putExtra("jenis", selectedItem.jenis)
+                    intent.putExtra("nominal", selectedItem.nominal)
+                    intent.putExtra("keterangan", selectedItem.keterangan)
+                    startActivity(intent)
+                }
+                binding.rvAktivitas.adapter = adapter
+            } catch (e: Exception) {
+                Log.e("Supabase", "Gagal memuat transaksi", e)
+                Toast.makeText(requireContext(), "Gagal memuat transaksi: ${e.message}", Toast.LENGTH_LONG).show()
+            }
         }
     }
 

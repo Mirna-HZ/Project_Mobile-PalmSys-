@@ -5,6 +5,9 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.mrn_nabati.R
+import com.example.mrn_nabati.data.formatRupiah
+import com.example.mrn_nabati.data.formatTanggal
+import com.example.mrn_nabati.data.model.TransaksiModel
 import com.example.mrn_nabati.databinding.ItemTransaksiBinding
 
 class TransaksiAdapter(
@@ -24,15 +27,18 @@ class TransaksiAdapter(
 
     override fun onBindViewHolder(holder: TransaksiViewHolder, position: Int) {
         val item = transaksiList[position]
-        with(holder.binding) {
-            textJudul.text = item.judul
-            textKeterangan.text = item.keterangan
-            textNominal.text = item.nominal
+        val pemasukan = item.jenis == "Pemasukan"
 
-            // Pemasukan diberi warna ungu, pengeluaran warna teks biasa
-            if (item.pemasukan) {
+        with(holder.binding) {
+            textJudul.text = item.keterangan ?: item.jenis
+            textKeterangan.text = "${item.jenis}, ${formatTanggal(item.created_at)}"
+
+            // Pemasukan diberi tanda + dan warna ungu, pengeluaran tanda -
+            if (pemasukan) {
+                textNominal.text = "+" + formatRupiah(item.nominal)
                 textNominal.setTextColor(ContextCompat.getColor(root.context, R.color.ungu_aksen))
             } else {
+                textNominal.text = "-" + formatRupiah(item.nominal)
                 textNominal.setTextColor(ContextCompat.getColor(root.context, R.color.teks_utama))
             }
 

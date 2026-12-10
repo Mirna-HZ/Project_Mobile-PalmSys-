@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# URL dan API key Supabase (diisi sendiri, tidak ikut ter-push)
+app/src/main/java/com/example/mrn_nabati/data/api/SupabaseKey.kt
