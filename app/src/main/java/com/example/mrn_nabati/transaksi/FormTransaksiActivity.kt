@@ -1,5 +1,7 @@
 package com.example.mrn_nabati.transaksi
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +13,9 @@ import com.example.mrn_nabati.data.api.SupabaseApiClient
 import com.example.mrn_nabati.data.model.TransaksiModel
 import com.example.mrn_nabati.databinding.ActivityFormTransaksiBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.launch
 
 // Halaman UPDATE dan DELETE untuk satu transaksi
@@ -73,6 +78,19 @@ class FormTransaksiActivity : AppCompatActivity() {
                 .setNegativeButton("Batal", null)
                 .show()
         }
+
+        // Pertemuan 14: tampilkan data transaksi sebagai QR Code
+        binding.btnTampilQr.setOnClickListener {
+            val nominal = binding.inputNominal.text
+                            .toString().trim()
+            val keterangan = binding.inputKeterangan.text
+                            .toString().trim()
+
+            val isiQr =
+                "PALMSYS;$jenis;$nominal;$keterangan"
+            binding.ivQrTransaksi
+                .setImageBitmap(createQR(isiQr))
+        }
     }
 
     // UPDATE: ubah data transaksi dengan id = eq.<id>
@@ -105,6 +123,26 @@ class FormTransaksiActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@FormTransaksiActivity, "Gagal terhubung ke server", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun createQR(text: String): Bitmap {
+        val writer = QRCodeWriter()
+        val matrix = writer.encode(
+            text,
+            BarcodeFormat.QR_CODE,
+            500,
+            500,
+            mapOf(EncodeHintType.CHARACTER_SET to "UTF-8")
+        )
+        return Bitmap.createBitmap(500, 500,
+            Bitmap.Config.RGB_565).apply {
+            for (x in 0 until 500) {
+                for (y in 0 until 500) {
+                    setPixel(x, y, if (matrix.get(x, y))
+                        Color.BLACK else Color.WHITE)
+                }
             }
         }
     }

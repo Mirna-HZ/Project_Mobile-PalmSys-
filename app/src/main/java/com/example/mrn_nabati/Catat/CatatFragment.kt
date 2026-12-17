@@ -1,11 +1,19 @@
 package com.example.mrn_nabati.Catat
 
+import android.app.Activity
+import android.content.ContentValues
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.mrn_nabati.R
@@ -14,12 +22,33 @@ import com.example.mrn_nabati.data.model.TransaksiModel
 import com.example.mrn_nabati.databinding.FragmentCatatBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.launch
+import android.Manifest
 
 class CatatFragment : Fragment() {
     private var _binding: FragmentCatatBinding? = null
     private val binding get() = _binding!!
 
     private var jenis = "Pemasukan"
+
+    // Pertemuan 14: foto struk
+    private var currentPhotoUri: Uri? = null
+    private val cameraLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            currentPhotoUri?.let { uri ->
+                binding.ivStruk.setImageURI(uri)
+                Toast.makeText(
+                    context, "Foto struk tersimpan di galeri",
+                    Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+        if (isGranted) openCamera() else Toast.makeText(context, "Izin kamera diperlukan", Toast.LENGTH_SHORT).show()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -43,6 +72,12 @@ class CatatFragment : Fragment() {
         binding.btnPengeluaran.setOnClickListener {
             jenis = "Pengeluaran"
             binding.textJenis.text = "Dipilih: Pengeluaran"
+        }
+
+        binding.btnFotoStruk.setOnClickListener {
+            if (hasCameraPermission()) openCamera()
+            else permissionLauncher.launch(
+                Manifest.permission.CAMERA)
         }
 
         binding.btnSimpan.setOnClickListener {
@@ -74,6 +109,7 @@ class CatatFragment : Fragment() {
                     Toast.makeText(requireContext(), "Transaksi berhasil disimpan", Toast.LENGTH_SHORT).show()
                     binding.inputNominal.text.clear()
                     binding.inputKeterangan.text.clear()
+                    binding.ivStruk.setImageDrawable(null)
 
                     // Pindah ke Beranda supaya transaksi baru langsung terlihat
                     val bottomNav = requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav_view)
@@ -87,6 +123,33 @@ class CatatFragment : Fragment() {
                 binding.btnSimpan.isEnabled = true
             }
         }
+    }
+    private fun hasCameraPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun openCamera() {
+        val intent = Intent(
+            MediaStore.ACTION_IMAGE_CAPTURE)
+        currentPhotoUri = createGalleryPhotoUri()
+        intent.putExtra(MediaStore.EXTRA_OUTPUT,
+            currentPhotoUri)
+        cameraLauncher.launch(intent)
+    }
+
+    // Foto disimpan ke galeri, folder Pictures/PalmSys
+    private fun createGalleryPhotoUri(): Uri {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME,
+                "STRUK_${System.currentTimeMillis()}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH,
+                "Pictures/PalmSys")
+        }
+        return requireContext().contentResolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw RuntimeException("Gagal membuat URI MediaStore")
     }
 
     override fun onDestroyView() {
