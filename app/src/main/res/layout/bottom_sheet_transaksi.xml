@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pertemuan 15: isi Bottom Sheet detail transaksi -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    android:padding="20dp">
+
+    <!-- Garis kecil di atas sebagai pegangan sheet -->
+    <View
+        android:id="@+id/garisPegangan"
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:background="@color/teks_sekunder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/textJudulSheet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/inter_bold"
+        android:text="Detail Transaksi"
+        android:textColor="@color/teks_utama"
+        android:textSize="18sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/garisPegangan" />
+
+    <TextView
+        android:id="@+id/textJenisSheet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fontFamily="@font/inter_regular"
+        android:text="Pemasukan"
+        android:textColor="@color/ungu_aksen"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textJudulSheet" />
+
+    <TextView
+        android:id="@+id/textNominalSheet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/nunito_black"
+        android:text="Rp0"
+        android:textColor="@color/plum_utama"
+        android:textSize="24sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textJenisSheet" />
+
+    <TextView
+        android:id="@+id/textKeteranganSheet"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/inter_regular"
+        android:text="Keterangan"
+        android:textColor="@color/teks_utama"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textNominalSheet" />
+
+    <TextView
+        android:id="@+id/textTanggalSheet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/inter_regular"
+        android:text="Tanggal"
+        android:textColor="@color/teks_sekunder"
+        android:textSize="12sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textKeteranganSheet" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnTutupSheet"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:layout_marginEnd="6dp"
+        android:text="Tutup"
+        android:textColor="@color/plum_utama"
+        app:backgroundTint="@color/lilac_muda"
+        app:layout_constraintEnd_toStartOf="@id/btnUbahSheet"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textTanggalSheet" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnUbahSheet"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:text="Ubah"
+        android:textColor="@color/white"
+        app:backgroundTint="@color/plum_utama"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/btnTutupSheet"
+        app:layout_constraintTop_toTopOf="@id/btnTutupSheet" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

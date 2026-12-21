@@ -269,6 +269,23 @@
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/gridMenu" />
+            
+            <!-- Pertemuan 15: TabLayout untuk menyaring aktivitas -->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabAktivitas"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/white"
+                app:tabTextColor="@color/teks_sekunder"
+                app:tabSelectedTextColor="@color/plum_utama"
+                app:tabIndicatorColor="@color/plum_utama"
+                app:tabMode="fixed"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/textLabelAktivitas" />
 
             <!-- Daftar aktivitas memakai RecyclerView (kartu sama dengan desain asli) -->
             <androidx.recyclerview.widget.RecyclerView
@@ -279,7 +296,7 @@
                 android:nestedScrollingEnabled="false"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/textLabelAktivitas"
+                app:layout_constraintTop_toBottomOf="@id/tabAktivitas"
                 tools:listitem="@layout/item_transaksi" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
